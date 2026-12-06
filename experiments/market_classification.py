@@ -1,4 +1,5 @@
-from market import market_data, ohlcv_features as mplfinance_data_converter
+from market.market_data import ohlcv_data
+from market.ohlcv_features import convert
 from ml.supervised.algorithms import Algorithm
 from ml.numerics import require_number
 from datetime import datetime, timedelta
@@ -36,10 +37,10 @@ def training_data(x,ratio,timeframe):
         ohlcv_timeframe = "1d"
         separate = separate - timedelta(days=x)
 
-    a = market_data.ohlcv_data("BTC/USD",ohlcv_timeframe,training_amount,int(separate.timestamp()*1000))
-    b = market_data.ohlcv_data("BTC/USD",ohlcv_timeframe,simulate_amount)
-    _training_data = mplfinance_data_converter.convert(a)
-    _simulate_data = mplfinance_data_converter.convert(b)
+    a = ohlcv_data("BTC/USD",ohlcv_timeframe,training_amount,int(separate.timestamp()*1000))
+    b = ohlcv_data("BTC/USD",ohlcv_timeframe,simulate_amount)
+    _training_data = convert(a)
+    _simulate_data = convert(b)
 
     return _training_data, _simulate_data
 
@@ -96,6 +97,8 @@ def main():
     # Evaluate predictions
     results = score_model(algorithm,w,simulate,"increase")
     print(results)
+    print(*[a for a in training.columns])
+    print(f"Weights: {w}")
 
 
 if __name__ == "__main__":

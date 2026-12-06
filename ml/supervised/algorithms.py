@@ -135,10 +135,10 @@ class Algorithm:
             for index, row in scaled.iterrows():
                 x = row.to_list()
 
-                z = sum(
+                z = calculation.sigmoid(sum(
                     weight * xi
                     for weight, xi in zip(w, x)
-                )
+                ))
 
                 prediction = 1 if z > 0 else 0
                 if pd.isna(y.loc[index]):

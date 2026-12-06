@@ -30,8 +30,11 @@ def require_number(x,allow_zero=False,positive=True):
         if not a:
             raise ValueError(f"{x}, {_}")
         return _
+import math
 
 def sigmoid(x):
-    x = require_number(x,False,False)
-    return 1 / (1+np.e**(-x))
+  try:
+      return 1 / (1 + math.exp(-x))
+  except OverflowError:
+      return 0
 
