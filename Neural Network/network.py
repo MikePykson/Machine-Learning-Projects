@@ -1,65 +1,55 @@
-
 import numpy as np
-
 
 def relu(z):
     return max(0, z)
 
-
 def sigmoid(z):
     return 1 / (1 + np.exp(-z))
-
 
 def linear(z):
     return z
 
+def tanh(z):
+    return np.sinh(z)/np.cosh(z)
 
 class neuron:
-    def __init__(self, weight, activation, bias):
-        self.weight = np.array(weight)
-        self.activation = activation
+    def __init__(self,weights: list,bias,activation):
+        self.weights = weights
         self.bias = bias
+        self.activation = activation
 
-    def output(self, x):
-        z = np.dot(self.weight, x) + self.bias
-        return self.activation(z)
+    def weight(self,original,new):
+        index = self.weights.index(original)
+        self.weights[index] = new
 
+    def bais(self,new):
+        self.bias = new
+
+    def calculate(self,inputs):
+        outputs = []
+        for index,_ in enumerate(inputs):
+            outputs.append(_*self.weights[index])
+
+        return self.activation(np.sum(outputs)+self.bias)
 
 class network:
-    def __init__(self, layers):
-        self.layers = layers
-        self.inputs = None
-        self.output = None
+    def __init__(self,input_layer,hidden_layers,output_layer):
+        self.input_layer = input_layer
+        self.hidden_layers = hidden_layers
+        self.output_layer = output_layer
 
-    def network_output(self, inputs):
-        outputs = inputs
+    def calculate(self):
+        inputs = self.input_layer
 
-        for layer in self.layers:
-            replace = []
-            for n in self.layers[layer]:
-                replace.append(n.output(outputs))
-            outputs = replace
+        for layer in self.hidden_layers:
+            temp = []
+            for n in self.hidden_layers[layer]:
+                temp.append(n.calculate(inputs))
+            inputs = temp
 
-        print(outputs)
-        return outputs
-
+        return [out.calculate(inputs) for out in self.hidden_layers]
 
 if __name__ == "__main__":
-    value = float(200)
-
-    one = neuron(weight=[1], activation=relu, bias=1)
-    two = neuron(weight=[1], activation=relu, bias=0)
-    three = neuron(weight=[1], activation=relu, bias=-1)
-
-    four = neuron(
-        weight=[1, -2, 1],
-        activation=linear,
-        bias=0
-    )
-
-    neural_network = network({
-        1: [one, two, three],
-        2: [four]
-    })
-
-    neural_network.network_output([value])
+    l = [2,5]
+    n1 = neuron([-1.5,1.5],1,linear)
+    n1.calculate([2,5])
