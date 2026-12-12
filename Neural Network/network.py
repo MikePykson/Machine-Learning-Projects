@@ -1,4 +1,5 @@
 import numpy as np
+import itertools
 
 def relu(z):
     return max(0, z)
@@ -10,7 +11,7 @@ def linear(z):
     return z
 
 def tanh(z):
-    return np.sinh(z)/np.cosh(z)
+    return np.tanh(z)
 
 class neuron:
     def __init__(self,weights: list,bias,activation):
@@ -32,24 +33,33 @@ class neuron:
 
         return self.activation(np.sum(outputs)+self.bias)
 
-class network:
-    def __init__(self,input_layer,hidden_layers,output_layer):
-        self.input_layer = input_layer
-        self.hidden_layers = hidden_layers
-        self.output_layer = output_layer
+class NeuralNetwork:
+    def __init__(self):
+        self.layers = {}
+        self.count = itertools.count(1)
 
-    def calculate(self):
-        inputs = self.input_layer
-
-        for layer in self.hidden_layers:
-            temp = []
-            for n in self.hidden_layers[layer]:
-                temp.append(n.calculate(inputs))
+    def calculate(self,inputs):
+        for layer in self.layers:
+            temp = [n.calculate(inputs) for n in self.layers[layer]]
             inputs = temp
 
-        return [out.calculate(inputs) for out in self.hidden_layers]
+        return inputs
+
+    def add_layer(self,neurons):
+        self.layers[next(self.count)] = neurons
+
+    def train(self):
+        pass
 
 if __name__ == "__main__":
-    l = [2,5]
-    n1 = neuron([-1.5,1.5],1,linear)
-    n1.calculate([2,5])
+    network = NeuralNetwork()
+    hidden_layer = [
+        neuron([-1.4],1,linear),
+        neuron([-2], 1, linear),]
+    output_layer = [
+        neuron([1,1],0,linear)
+    ]
+    network.add_layer(hidden_layer)
+    network.add_layer(output_layer)
+
+    print(network.calculate([5]))
